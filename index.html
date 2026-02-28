@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kado Spesial untuk Ibu</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #fff5f8 0%, #fce4ec 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+        color: #880e4f;
+      }
+
+      /* Canvas untuk animasi hujan */
+      #canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .container {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(5px);
+        padding: 40px;
+        border-radius: 30px;
+        box-shadow: 0 15px 35px rgba(252, 182, 203, 0.5);
+        max-width: 450px;
+        border: 2px solid #f8bbd0;
+        animation: fadeIn 2s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      h1 {
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+        color: #ad1457;
+      }
+      p {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 30px;
+      }
+
+      .btn-buka {
+        background: linear-gradient(45deg, #ff4081, #ec407a);
+        color: white;
+        border: none;
+        padding: 15px 35px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 5px 20px rgba(255, 64, 129, 0.4);
+        transition: all 0.3s ease;
+      }
+
+      .btn-buka:hover {
+        transform: scale(1.1) rotate(-2deg);
+        box-shadow: 0 8px 25px rgba(255, 64, 129, 0.6);
+      }
+
+      /* Video Overlay */
+      #videoOverlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+      }
+
+      /* Bungkus Iframe agar responsif */
+      .video-container {
+        width: 90%;
+        max-width: 800px;
+        aspect-ratio: 16/9;
+      }
+
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 3px solid #f48fb1;
+        border-radius: 15px;
+      }
+
+      .close-btn {
+        margin-top: 25px;
+        color: #f48fb1;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1.2rem;
+        padding: 10px 20px;
+        border: 1px solid #f48fb1;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+
+    <div class="container">
+      <h1>Untuk Ibu Tersayang 🌸</h1>
+      <p>
+        Ada sesuatu yang ingin kami tunjukkan... <br />
+        Klik tombol di bawah ini ya, Bu!
+      </p>
+      <button class="btn-buka" onclick="bukaKado()">Buka Kejutan 🎁</button>
+    </div>
+
+    <div id="videoOverlay">
+      <div class="video-container">
+        <iframe
+          id="myVideo"
+          src="https://www.youtube.com/embed/GHcwvRX8p3o?enablejsapi=1&rel=0"
+          frameborder="0"
+          allow="
+            accelerometer;
+            autoplay;
+            clipboard-write;
+            encrypted-media;
+            gyroscope;
+            picture-in-picture;
+          "
+          allowfullscreen
+        >
+        </iframe>
+      </div>
+      <div class="close-btn" onclick="tutupKado()">
+        makasihh🤗 bisa close aja
+      </div>
+    </div>
+
+    <script>
+      // --- ANIMASI HUJAN (TETAP SAMA) ---
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+      const emojis = ["❤️", "🌸", "✨", "💕", "🌹"];
+      class Particle {
+        constructor() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height - canvas.height;
+          this.size = Math.random() * 20 + 15;
+          this.speedX = Math.random() * 2 - 1;
+          this.speedY = Math.random() * 3 + 1;
+          this.emoji = emojis[Math.floor(Math.random() * emojis.length)];
+          this.rotation = Math.random() * 360;
+          this.spin = Math.random() * 5 - 2.5;
+        }
+        update() {
+          this.y += this.speedY;
+          this.x += this.speedX;
+          this.rotation += this.spin;
+          if (this.y > canvas.height) {
+            this.y = -50;
+            this.x = Math.random() * canvas.width;
+          }
+        }
+        draw() {
+          ctx.font = `${this.size}px serif`;
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.rotate((this.rotation * Math.PI) / 180);
+          ctx.fillText(this.emoji, -this.size / 2, this.size / 2);
+          ctx.restore();
+        }
+      }
+      function init() {
+        for (let i = 0; i < 40; i++) {
+          particles.push(new Particle());
+        }
+      }
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.update();
+          p.draw();
+        });
+        requestAnimationFrame(animate);
+      }
+      init();
+      animate();
+
+      // --- FUNGSI VIDEO (DIUBAH UNTUK YOUTUBE) ---
+      function bukaKado() {
+        const overlay = document.getElementById("videoOverlay");
+        const iframe = document.getElementById("myVideo");
+        overlay.style.display = "flex";
+        // Menambahkan autoplay saat dibuka
+        if (!iframe.src.includes("autoplay=1")) {
+          iframe.src += "&autoplay=1";
+        }
+      }
+
+      function tutupKado() {
+        const overlay = document.getElementById("videoOverlay");
+        const iframe = document.getElementById("myVideo");
+        overlay.style.display = "none";
+        // Reset src untuk mematikan suara video saat ditutup
+        const tempSrc = iframe.src;
+        iframe.src = tempSrc.replace("&autoplay=1", "");
+      }
+    </script>
+  </body>
+</html>
